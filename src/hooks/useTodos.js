@@ -1,13 +1,10 @@
 import { useState, useEffect, useCallback } from 'react';
 import { loadInitialState } from '../utils/localStorage';
+import { mockTodos } from '../utils/mockData';
 
 export function useTodos() {
   const [todos, setTodos] = useState(() =>
-    loadInitialState('dashboard_todos', [
-      { id: 1, text: 'Write dashboard project objectives', completed: true },
-      { id: 2, text: 'Create mockup layout templates', completed: false },
-      { id: 3, text: 'Setup local Electron app template', completed: false }
-    ])
+    loadInitialState('dashboard_todos', mockTodos)
   );
 
   useEffect(() => {

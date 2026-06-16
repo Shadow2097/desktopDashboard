@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, safeStorage } from 'electron';
+import { app, BrowserWindow, ipcMain, safeStorage, session } from 'electron';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import si from 'systeminformation';
@@ -20,7 +20,7 @@ function createWindow() {
     title: "Desktop Dashboard",
   });
 
-  if (process.env.NODE_ENV === 'development') {
+  if (process.env.NODE_ENV === 'development' && !app.isPackaged) {
     const loadDevServer = () => {
       mainWindow.loadURL('http://localhost:5173').catch(() => {
         console.log('Vite server not ready, retrying in 1s...');
@@ -35,6 +35,20 @@ function createWindow() {
 }
 
 app.whenReady().then(() => {
+  // Setup Content Security Policy (S-01)
+  session.defaultSession.webRequest.onHeadersReceived((details, callback) => {
+    const isDev = process.env.NODE_ENV === 'development';
+    const csp = isDev
+      ? "default-src 'self'; script-src 'self' 'unsafe-eval' http://localhost:5173; style-src 'self' 'unsafe-inline' http://localhost:5173 https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' ws://localhost:5173 http://localhost:5173 https://api.openweathermap.org https://api.github.com https://www.googleapis.com https://gmail.googleapis.com; img-src 'self' data:;"
+      : "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://api.openweathermap.org https://api.github.com https://www.googleapis.com https://gmail.googleapis.com; img-src 'self' data:;";
+    callback({
+      responseHeaders: {
+        ...details.responseHeaders,
+        'Content-Security-Policy': [csp]
+      }
+    });
+  });
+
   createWindow();
 
   app.on('activate', () => {
@@ -81,30 +95,32 @@ ipcMain.handle('get-app-info', () => {
 
 // Encrypt string credential bound to OS account
 ipcMain.handle('encrypt-token', async (event, text) => {
-  if (!text) return '';
+  if (!text) return { success: true, encrypted: false, value: '' };
   if (!safeStorage.isEncryptionAvailable()) {
-    return text;
+    console.warn('⚠️ safeStorage encryption is not available on this host. Credential will be saved in plaintext.');
+    return { success: true, encrypted: false, value: text };
   }
   try {
     const buffer = safeStorage.encryptString(text);
-    return buffer.toString('base64');
+    return { success: true, encrypted: true, value: buffer.toString('base64') };
   } catch (err) {
     console.error('Failed to encrypt credential:', err);
-    return text;
+    return { success: false, encrypted: false, value: text, error: err.message };
   }
 });
 
 // Decrypt string credential bound to OS account
 ipcMain.handle('decrypt-token', async (event, encryptedBase64) => {
-  if (!encryptedBase64) return '';
+  if (!encryptedBase64) return { success: true, decrypted: false, value: '' };
   if (!safeStorage.isEncryptionAvailable()) {
-    return encryptedBase64;
+    return { success: true, decrypted: false, value: encryptedBase64 };
   }
   try {
     const buffer = Buffer.from(encryptedBase64, 'base64');
-    return safeStorage.decryptString(buffer);
+    const decrypted = safeStorage.decryptString(buffer);
+    return { success: true, decrypted: true, value: decrypted };
   } catch (err) {
     console.error('Failed to decrypt credential:', err);
-    return encryptedBase64;
+    return { success: false, decrypted: false, value: encryptedBase64, error: err.message };
   }
 });

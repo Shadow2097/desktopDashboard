@@ -6,6 +6,7 @@ import WeatherWidget from './components/widgets/WeatherWidget';
 import PomodoroWidget from './components/widgets/PomodoroWidget';
 import EmailWidget from './components/widgets/EmailWidget';
 import SettingsPanel from './components/SettingsPanel';
+import ErrorBoundary from './components/ErrorBoundary';
 
 // Custom state and lifecycle hooks
 import { useThemeAndLayout } from './hooks/useThemeAndLayout';
@@ -45,7 +46,7 @@ function App() {
   } = useWidgetOrder();
 
   // 3. Encrypted safeStorage credentials
-  const { credentials, setCredentials, isDecrypted } = useCredentials();
+  const { credentials, setCredentials, isDecrypted, encryptionAvailable } = useCredentials();
 
   // 4. Date & Time ticking ticker
   const { timeStr, dateStr } = useClock();
@@ -60,17 +61,30 @@ function App() {
   const { pomoSeconds, pomoActive, handlePomoStartStop, handlePomoReset } = usePomodoro();
 
   // 8. Integrations and API fetch states
-  const weatherData = useWeatherData(credentials.weatherCity, credentials.weatherApiKey, isDecrypted);
-  const githubIssues = useGithubData(credentials.githubToken, isDecrypted);
-  const { calendarEvents, gmailEmails } = useGoogleData(credentials.googleToken, isDecrypted);
+  const { weatherData, error: weatherError, loading: weatherLoading } = useWeatherData(
+    credentials.weatherCity,
+    credentials.weatherApiKey,
+    isDecrypted
+  );
+  const { githubIssues, error: githubError, loading: githubLoading } = useGithubData(
+    credentials.githubToken,
+    isDecrypted
+  );
+  const {
+    calendarEvents,
+    gmailEmails,
+    error: googleError,
+    loading: googleLoading
+  } = useGoogleData(credentials.googleToken, isDecrypted);
 
   // Combine notifications data dynamically
   const notificationsData = useMemo(() => {
-    if (!credentials.googleToken && !credentials.githubToken) {
+    // If both integrations are unconfigured, return null to prompt mock fallback
+    if (githubError === 'missing_token' && googleError === 'missing_token') {
       return null;
     }
     return [...(gmailEmails || []), ...(githubIssues || [])];
-  }, [credentials.googleToken, credentials.githubToken, gmailEmails, githubIssues]);
+  }, [gmailEmails, githubIssues, githubError, googleError]);
 
   // Render widget components dynamically
   const renderWidget = (key) => {
@@ -87,35 +101,71 @@ function App() {
 
     switch (key) {
       case 'calendar':
-        return <CalendarWidget key="calendar" layout={layout} events={calendarEvents} dragProps={dragProps} />;
+        return (
+          <ErrorBoundary key="calendar" name="Calendar Appointments" dragProps={dragProps}>
+            <CalendarWidget
+              layout={layout}
+              events={calendarEvents}
+              error={googleError}
+              loading={googleLoading}
+              dragProps={dragProps}
+            />
+          </ErrorBoundary>
+        );
       case 'system':
-        return <SystemWidget key="system" metrics={metrics} dragProps={dragProps} />;
+        return (
+          <ErrorBoundary key="system" name="System Resources" dragProps={dragProps}>
+            <SystemWidget metrics={metrics} dragProps={dragProps} />
+          </ErrorBoundary>
+        );
       case 'todo':
         return (
-          <TodoWidget
-            key="todo"
-            todos={todos}
-            onToggleTodo={toggleTodo}
-            onAddTodo={addTodo}
-            onDeleteTodo={deleteTodo}
-            dragProps={dragProps}
-          />
+          <ErrorBoundary key="todo" name="To-Do List" dragProps={dragProps}>
+            <TodoWidget
+              todos={todos}
+              onToggleTodo={toggleTodo}
+              onAddTodo={addTodo}
+              onDeleteTodo={deleteTodo}
+              dragProps={dragProps}
+            />
+          </ErrorBoundary>
         );
       case 'weather':
-        return <WeatherWidget key="weather" weatherData={weatherData} fallbackCity={credentials.weatherCity} dragProps={dragProps} />;
+        return (
+          <ErrorBoundary key="weather" name="Weather Forecast" dragProps={dragProps}>
+            <WeatherWidget
+              weatherData={weatherData}
+              fallbackCity={credentials.weatherCity}
+              error={weatherError}
+              loading={weatherLoading}
+              dragProps={dragProps}
+            />
+          </ErrorBoundary>
+        );
       case 'pomodoro':
         return (
-          <PomodoroWidget
-            key="pomodoro"
-            seconds={pomoSeconds}
-            active={pomoActive}
-            onStartStop={handlePomoStartStop}
-            onReset={handlePomoReset}
-            dragProps={dragProps}
-          />
+          <ErrorBoundary key="pomodoro" name="Pomodoro Timer" dragProps={dragProps}>
+            <PomodoroWidget
+              seconds={pomoSeconds}
+              active={pomoActive}
+              onStartStop={handlePomoStartStop}
+              onReset={handlePomoReset}
+              dragProps={dragProps}
+            />
+          </ErrorBoundary>
         );
       case 'email':
-        return <EmailWidget key="email" items={notificationsData} dragProps={dragProps} />;
+        return (
+          <ErrorBoundary key="email" name="Notifications & Mail" dragProps={dragProps}>
+            <EmailWidget
+              items={notificationsData}
+              googleError={googleError}
+              githubError={githubError}
+              loading={googleLoading || githubLoading}
+              dragProps={dragProps}
+            />
+          </ErrorBoundary>
+        );
       default:
         return null;
     }
@@ -270,6 +320,7 @@ function App() {
         onToggleWidget={toggleWidgetVisibility}
         credentials={credentials}
         onChangeCredentials={setCredentials}
+        encryptionAvailable={encryptionAvailable}
       />
     </>
   );

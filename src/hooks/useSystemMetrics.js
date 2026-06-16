@@ -1,12 +1,8 @@
 import { useState, useEffect } from 'react';
+import { mockSystemMetrics } from '../utils/mockData';
 
 export function useSystemMetrics() {
-  const [metrics, setMetrics] = useState({
-    cpuLoad: 24,
-    memUsedPercent: 62,
-    memUsedGB: '9.9',
-    memTotalGB: '16.0'
-  });
+  const [metrics, setMetrics] = useState(mockSystemMetrics);
 
   useEffect(() => {
     if (window.electronAPI) {

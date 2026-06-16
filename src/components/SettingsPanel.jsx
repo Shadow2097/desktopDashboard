@@ -6,7 +6,8 @@ function SettingsPanel({
   visibleWidgets,
   onToggleWidget,
   credentials,
-  onChangeCredentials
+  onChangeCredentials,
+  encryptionAvailable = true
 }) {
   const [localCity, setLocalCity] = useState(credentials.weatherCity || 'New York, USA');
   const [localApiKey, setLocalApiKey] = useState(credentials.weatherApiKey || '');
@@ -76,6 +77,15 @@ function SettingsPanel({
             <h3 className="settings-section-title">
               API Configurations
             </h3>
+
+            {!encryptionAvailable && (
+              <div className="settings-encryption-warning">
+                <span>⚠️</span>
+                <div>
+                  <strong>Security Notice:</strong> OS-level credential encryption is not available on this host. Tokens will be stored in plaintext.
+                </div>
+              </div>
+            )}
 
             <div className="settings-form-group">
               <div className="settings-input-group">

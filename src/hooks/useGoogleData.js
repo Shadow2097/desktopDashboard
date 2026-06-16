@@ -3,13 +3,26 @@ import { useState, useEffect } from 'react';
 export function useGoogleData(googleToken, isDecrypted) {
   const [calendarEvents, setCalendarEvents] = useState(null);
   const [gmailEmails, setGmailEmails] = useState(null);
+  const [error, setError] = useState(null);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     if (!isDecrypted) return;
+
+    setError(null);
+    setLoading(!!googleToken);
+
+    let isSubscribed = true;
+    let intervalId = null;
+
     const fetchGoogleData = async () => {
       if (!googleToken) {
-        setCalendarEvents(null);
-        setGmailEmails(null);
+        if (isSubscribed) {
+          setCalendarEvents(null);
+          setGmailEmails(null);
+          setError('missing_token');
+          setLoading(false);
+        }
         return;
       }
 
@@ -26,6 +39,20 @@ export function useGoogleData(googleToken, isDecrypted) {
             headers: { Authorization: `Bearer ${googleToken}` }
           }
         );
+
+        if (!isSubscribed) return;
+
+        if (resCal.status === 401 || resCal.status === 403) {
+          setError('unauthorized');
+          setLoading(false);
+          setCalendarEvents([]);
+          setGmailEmails([]);
+          if (intervalId) {
+            clearInterval(intervalId);
+            intervalId = null;
+          }
+          return;
+        }
 
         if (resCal.ok) {
           const data = await resCal.json();
@@ -47,11 +74,15 @@ export function useGoogleData(googleToken, isDecrypted) {
           setCalendarEvents(events);
         } else {
           console.error('Google Calendar fetch failed:', resCal.status);
+          setError('failed');
           setCalendarEvents([]);
         }
       } catch (err) {
         console.error('Google Calendar error:', err);
-        setCalendarEvents([]);
+        if (isSubscribed) {
+          setError('error');
+          setCalendarEvents([]);
+        }
       }
 
       // Fetch Gmail Unread messages
@@ -62,6 +93,20 @@ export function useGoogleData(googleToken, isDecrypted) {
             headers: { Authorization: `Bearer ${googleToken}` }
           }
         );
+
+        if (!isSubscribed) return;
+
+        if (resMail.status === 401 || resMail.status === 403) {
+          setError('unauthorized');
+          setLoading(false);
+          setGmailEmails([]);
+          if (intervalId) {
+            clearInterval(intervalId);
+            intervalId = null;
+          }
+          return;
+        }
+
         if (resMail.ok) {
           const data = await resMail.json();
           if (data.messages && data.messages.length > 0) {
@@ -93,20 +138,38 @@ export function useGoogleData(googleToken, isDecrypted) {
           } else {
             setGmailEmails([]);
           }
+          setError(null);
         } else {
           console.error('Gmail fetch failed:', resMail.status);
+          setError('failed');
           setGmailEmails([]);
         }
       } catch (err) {
         console.error('Gmail API error:', err);
-        setGmailEmails([]);
+        if (isSubscribed) {
+          setError('error');
+          setGmailEmails([]);
+        }
+      } finally {
+        if (isSubscribed) {
+          setLoading(false);
+        }
       }
     };
 
     fetchGoogleData();
-    const interval = setInterval(fetchGoogleData, 10 * 60 * 1000); // 10 mins
-    return () => clearInterval(interval);
+
+    if (googleToken) {
+      intervalId = setInterval(fetchGoogleData, 10 * 60 * 1000); // 10 mins
+    }
+
+    return () => {
+      isSubscribed = false;
+      if (intervalId) {
+        clearInterval(intervalId);
+      }
+    };
   }, [googleToken, isDecrypted]);
 
-  return { calendarEvents, gmailEmails };
+  return { calendarEvents, gmailEmails, error, loading };
 }

@@ -11,6 +11,7 @@ export function useCredentials() {
     })
   );
   const [isDecrypted, setIsDecrypted] = useState(false);
+  const [encryptionAvailable, setEncryptionAvailable] = useState(true);
 
   // Decrypt saved credentials on mount
   useEffect(() => {
@@ -24,15 +25,22 @@ export function useCredentials() {
 
       if (window.electronAPI) {
         try {
+          // Check encryption availability with a brief test call
+          const testRes = await window.electronAPI.encryptToken('test');
+          setEncryptionAvailable(testRes.encrypted);
+
           const decrypted = { ...savedCreds };
           if (decrypted.weatherApiKey) {
-            decrypted.weatherApiKey = await window.electronAPI.decryptToken(decrypted.weatherApiKey);
+            const res = await window.electronAPI.decryptToken(decrypted.weatherApiKey);
+            decrypted.weatherApiKey = res.value;
           }
           if (decrypted.githubToken) {
-            decrypted.githubToken = await window.electronAPI.decryptToken(decrypted.githubToken);
+            const res = await window.electronAPI.decryptToken(decrypted.githubToken);
+            decrypted.githubToken = res.value;
           }
           if (decrypted.googleToken) {
-            decrypted.googleToken = await window.electronAPI.decryptToken(decrypted.googleToken);
+            const res = await window.electronAPI.decryptToken(decrypted.googleToken);
+            decrypted.googleToken = res.value;
           }
           setCredentials(decrypted);
         } catch (e) {
@@ -56,13 +64,16 @@ export function useCredentials() {
         try {
           const encrypted = { ...credentials };
           if (encrypted.weatherApiKey) {
-            encrypted.weatherApiKey = await window.electronAPI.encryptToken(encrypted.weatherApiKey);
+            const res = await window.electronAPI.encryptToken(encrypted.weatherApiKey);
+            encrypted.weatherApiKey = res.value;
           }
           if (encrypted.githubToken) {
-            encrypted.githubToken = await window.electronAPI.encryptToken(encrypted.githubToken);
+            const res = await window.electronAPI.encryptToken(encrypted.githubToken);
+            encrypted.githubToken = res.value;
           }
           if (encrypted.googleToken) {
-            encrypted.googleToken = await window.electronAPI.encryptToken(encrypted.googleToken);
+            const res = await window.electronAPI.encryptToken(encrypted.googleToken);
+            encrypted.googleToken = res.value;
           }
           localStorage.setItem('dashboard_credentials', JSON.stringify(encrypted));
         } catch (e) {
@@ -76,5 +87,5 @@ export function useCredentials() {
     saveCredentials();
   }, [credentials, isDecrypted]);
 
-  return { credentials, setCredentials, isDecrypted };
+  return { credentials, setCredentials, isDecrypted, encryptionAvailable };
 }
