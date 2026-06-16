@@ -55,8 +55,8 @@ Ensure you have [Node.js](https://nodejs.org/) installed (v18+ recommended).
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com/your-username/desktop-dashboard.git
-   cd desktop-dashboard
+   git clone https://github.com/Shadow2097/desktopDashboard.git
+   cd desktopDashboard
    ```
 
 2. Install dependencies:
