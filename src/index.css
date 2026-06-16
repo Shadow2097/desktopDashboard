@@ -1,0 +1,548 @@
+/* ==========================================================================
+   DESIGN SYSTEM & THEMES (CSS Variables)
+   ========================================================================== */
+:root {
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  transition: background 0.8s ease, color 0.3s ease;
+}
+
+/* 1. Frosted Obsidian (Default Dark) */
+[data-theme="obsidian"] {
+  --bg-gradient: linear-gradient(135deg, #0f172a 0%, #020617 100%);
+  --bg-image: radial-gradient(circle at 80% 20%, rgba(99, 102, 241, 0.15) 0%, transparent 50%),
+              radial-gradient(circle at 20% 80%, rgba(6, 182, 212, 0.15) 0%, transparent 50%);
+  --panel-bg: rgba(30, 41, 59, 0.35);
+  --panel-border: rgba(255, 255, 255, 0.08);
+  --panel-border-hover: rgba(255, 255, 255, 0.18);
+  --panel-blur: blur(20px);
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --accent-color: #06b6d4;
+  --accent-glow: rgba(6, 182, 212, 0.3);
+  --card-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+}
+
+/* 2. Nordic Forest */
+[data-theme="forest"] {
+  --bg-gradient: linear-gradient(135deg, #1e2925 0%, #0f1412 100%);
+  --bg-image: radial-gradient(circle at 75% 25%, rgba(16, 185, 129, 0.12) 0%, transparent 55%),
+              radial-gradient(circle at 25% 75%, rgba(245, 158, 11, 0.08) 0%, transparent 50%);
+  --panel-bg: rgba(30, 41, 37, 0.4);
+  --panel-border: rgba(255, 255, 255, 0.06);
+  --panel-border-hover: rgba(255, 255, 255, 0.15);
+  --panel-blur: blur(18px);
+  --text-primary: #f2f5f3;
+  --text-secondary: #9ca8a2;
+  --accent-color: #10b981;
+  --accent-glow: rgba(16, 185, 129, 0.25);
+  --card-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.35);
+}
+
+/* 3. Cyberpunk Neon */
+[data-theme="cyberpunk"] {
+  --bg-gradient: linear-gradient(135deg, #0c0014 0%, #030008 100%);
+  --bg-image: radial-gradient(circle at 80% 20%, rgba(236, 72, 153, 0.18) 0%, transparent 45%),
+              radial-gradient(circle at 15% 75%, rgba(168, 85, 247, 0.18) 0%, transparent 50%);
+  --panel-bg: rgba(15, 3, 25, 0.6);
+  --panel-border: rgba(236, 72, 153, 0.25);
+  --panel-border-hover: rgba(236, 72, 153, 0.5);
+  --panel-blur: blur(15px);
+  --text-primary: #ffffff;
+  --text-secondary: #c084fc;
+  --accent-color: #ec4899;
+  --accent-glow: rgba(236, 72, 153, 0.5);
+  --card-shadow: 0 0 20px rgba(236, 72, 153, 0.15);
+}
+
+/* 4. Aurora Borealis */
+[data-theme="aurora"] {
+  --bg-gradient: linear-gradient(135deg, #060b19 0%, #02040a 100%);
+  --bg-image: radial-gradient(circle at 50% 30%, rgba(52, 211, 153, 0.15) 0%, transparent 60%),
+              radial-gradient(circle at 80% 70%, rgba(139, 92, 246, 0.15) 0%, transparent 50%);
+  --panel-bg: rgba(13, 27, 42, 0.45);
+  --panel-border: rgba(52, 211, 153, 0.15);
+  --panel-border-hover: rgba(52, 211, 153, 0.3);
+  --panel-blur: blur(25px);
+  --text-primary: #e2e8f0;
+  --text-secondary: #94a3b8;
+  --accent-color: #34d399;
+  --accent-glow: rgba(52, 211, 153, 0.35);
+  --card-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+}
+
+/* ==========================================================================
+   GLOBAL STYLES & LAYOUT RESET
+   ========================================================================== */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--bg-gradient);
+  color: var(--text-primary);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  position: relative;
+}
+
+body::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--bg-image);
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   CONTROL PANEL (Toggles)
+   ========================================================================== */
+.control-panel {
+  z-index: 100;
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 12px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.panel-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: #fff;
+}
+
+.toggles-group {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.toggle-label {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #94a3b8;
+  margin-right: 8px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.btn-group {
+  display: inline-flex;
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 3px;
+}
+
+.btn-toggle {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  padding: 6px 14px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-toggle:hover {
+  color: #fff;
+}
+
+.btn-toggle.active {
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  color: var(--accent-color);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  text-shadow: 0 0 10px var(--accent-glow);
+}
+
+/* ==========================================================================
+   DASHBOARD WRAPPER & CARD STYLES
+   ========================================================================== */
+.dashboard-container {
+  flex: 1;
+  padding: 24px;
+  z-index: 10;
+  position: relative;
+  max-width: 1600px;
+  margin: 0 auto;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.dashboard-header {
+  margin-bottom: 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.clock-widget {
+  text-align: left;
+  transition: transform 0.5s ease;
+}
+
+.clock-time {
+  font-size: 2.8rem;
+  font-weight: 700;
+  letter-spacing: -1px;
+  line-height: 1.1;
+}
+
+.clock-date {
+  font-size: 1rem;
+  color: var(--text-secondary);
+  font-weight: 400;
+  margin-top: 4px;
+}
+
+/* Widget Glass Card Base */
+.card {
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  backdrop-filter: var(--panel-blur);
+  -webkit-backdrop-filter: var(--panel-blur);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: var(--card-shadow);
+  transition: border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: hidden;
+  text-align: left;
+}
+
+.card:hover {
+  border-color: var(--panel-border-hover);
+  transform: translateY(-2px);
+}
+
+.card-title {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--accent-color);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  padding-bottom: 8px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.card-title span {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  text-transform: none;
+  font-weight: 400;
+}
+
+/* Drag and Drop Styles */
+.card-drag-handle {
+  cursor: grab;
+  font-size: 1.1rem;
+  margin-right: 8px;
+  opacity: 0.5;
+  transition: opacity 0.2s;
+  user-select: none;
+}
+
+.card-drag-handle:hover {
+  opacity: 0.9;
+}
+
+.card-drag-handle:active {
+  cursor: grabbing;
+}
+
+.card.dragging {
+  opacity: 0.45;
+  border: 2px dashed var(--accent-color);
+  transform: scale(0.98);
+  box-shadow: 0 0 15px var(--accent-glow);
+}
+
+/* ==========================================================================
+   LAYOUT MODES (CSS RULES)
+   ========================================================================== */
+
+/* 1. GRID LAYOUT */
+[data-layout="grid"] .dashboard-layout {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+[data-layout="grid"] .span-2 {
+  grid-column: span 2;
+}
+
+/* 2. SPLIT LAYOUT */
+[data-layout="split"] .dashboard-layout {
+  display: flex;
+  gap: 24px;
+  align-items: start;
+}
+
+[data-layout="split"] .split-focus-zone {
+  flex: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+[data-layout="split"] .split-feed-zone {
+  flex: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* 3. CANVAS LAYOUT (Minimalist + Drawer) */
+[data-layout="canvas"] .dashboard-layout {
+  display: none;
+}
+
+[data-layout="canvas"] .dashboard-header {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  flex: 1;
+  min-height: 50vh;
+  margin-top: 5vh;
+  gap: 20px;
+}
+
+[data-layout="canvas"] .clock-widget {
+  text-align: center;
+  transform: scale(1.5);
+}
+
+/* Drawer Styles */
+.drawer-toggle-btn {
+  display: none;
+}
+
+[data-layout="canvas"] .drawer-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  backdrop-filter: var(--panel-blur);
+  color: var(--text-primary);
+  padding: 12px 24px;
+  border-radius: 30px;
+  cursor: pointer;
+  font-weight: 600;
+  margin-top: 20px;
+  box-shadow: var(--card-shadow);
+  transition: all 0.3s ease;
+}
+
+[data-layout="canvas"] .drawer-toggle-btn:hover {
+  border-color: var(--accent-color);
+  box-shadow: 0 0 15px var(--accent-glow);
+}
+
+.widget-drawer {
+  position: fixed;
+  bottom: -100%;
+  left: 0;
+  right: 0;
+  height: 380px;
+  background: rgba(10, 15, 30, 0.7);
+  backdrop-filter: blur(30px);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  z-index: 50;
+  transition: bottom 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  padding: 30px;
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.5);
+  display: none;
+}
+
+[data-layout="canvas"] .widget-drawer {
+  display: block;
+}
+
+.widget-drawer.open {
+  bottom: 0;
+}
+
+.drawer-content {
+  display: flex;
+  gap: 20px;
+  overflow-x: auto;
+  padding-bottom: 10px;
+  height: 100%;
+  align-items: stretch;
+}
+
+.drawer-content .card {
+  min-width: 320px;
+  flex: 1;
+  height: 100%;
+}
+
+.drawer-close-btn {
+  position: absolute;
+  top: 15px;
+  right: 25px;
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+.drawer-close-btn:hover {
+  color: var(--accent-color);
+}
+
+/* ==========================================================================
+   WIDGET SPECIFIC COMPONENTS
+   ========================================================================== */
+.metric-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.metric-bar-bg {
+  height: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-top: 4px;
+}
+
+.metric-bar-fill {
+  height: 100%;
+  background: var(--accent-color);
+  box-shadow: 0 0 8px var(--accent-glow);
+  border-radius: 3px;
+  transition: width 1s ease-in-out;
+}
+
+.todo-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+}
+
+.todo-checkbox {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  border: 1px solid var(--text-secondary);
+  cursor: pointer;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.todo-checkbox.checked {
+  background: var(--accent-color);
+  border-color: var(--accent-color);
+  position: relative;
+}
+
+.todo-checkbox.checked::after {
+  content: "✓";
+  color: #000;
+  font-size: 10px;
+  font-weight: bold;
+}
+
+.todo-text {
+  font-size: 0.95rem;
+  color: var(--text-primary);
+  transition: all 0.2s;
+}
+
+.todo-text.checked {
+  text-decoration: line-through;
+  color: var(--text-secondary);
+}
+
+.weather-temp {
+  font-size: 2.2rem;
+  font-weight: 700;
+}
+
+.weather-info {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.pomo-display {
+  font-size: 2.2rem;
+  font-weight: 700;
+  text-align: center;
+  font-family: monospace;
+  color: var(--text-primary);
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.1);
+  margin: 10px 0;
+}
+
+.pomo-controls {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.pomo-btn {
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  color: var(--text-primary);
+  padding: 8px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.2s;
+}
+
+.pomo-btn:hover {
+  border-color: var(--accent-color);
+  color: var(--accent-color);
+}
+
+.email-item {
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+}
+
+.email-subject {
+  font-weight: 500;
+  font-size: 0.9rem;
+}
+
+.email-sender {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
