@@ -13,19 +13,10 @@ function TodoWidget({ todos, onToggleTodo, onAddTodo, onDeleteTodo, dragProps })
 
   return (
     <Card id="card-todo" title="📝 Project To-Do List" dragProps={dragProps}>
-      <div style={{ display: 'flex', flexDirection: 'column' }}>
+      <div className="todo-widget-content">
         {todos.map((todo) => (
-          <div
-            className="todo-item"
-            key={todo.id}
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              width: '100%'
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <div className="todo-item todo-item-row" key={todo.id}>
+            <div className="todo-item-inner">
               <div
                 className={`todo-checkbox ${todo.completed ? 'checked' : ''}`}
                 onClick={() => onToggleTodo(todo.id)}
@@ -36,18 +27,7 @@ function TodoWidget({ todos, onToggleTodo, onAddTodo, onDeleteTodo, dragProps })
             </div>
             <button
               onClick={() => onDeleteTodo(todo.id)}
-              style={{
-                background: 'transparent',
-                border: 'none',
-                color: 'var(--text-secondary)',
-                cursor: 'pointer',
-                fontSize: '1.2rem',
-                padding: '0 6px',
-                transition: 'color 0.2s',
-                lineHeight: 1
-              }}
-              onMouseEnter={(e) => (e.target.style.color = '#ef4444')}
-              onMouseLeave={(e) => (e.target.style.color = 'var(--text-secondary)')}
+              className="todo-delete-btn"
               title="Delete task"
             >
               ×
@@ -55,35 +35,15 @@ function TodoWidget({ todos, onToggleTodo, onAddTodo, onDeleteTodo, dragProps })
           </div>
         ))}
       </div>
-      <form onSubmit={handleSubmit} style={{ display: 'flex', marginTop: '10px', gap: '8px' }}>
+      <form onSubmit={handleSubmit} className="todo-form">
         <input
           type="text"
           value={newText}
           onChange={(e) => setNewText(e.target.value)}
           placeholder="Add task..."
-          style={{
-            flex: 1,
-            background: 'rgba(255, 255, 255, 0.05)',
-            border: '1px solid var(--panel-border)',
-            borderRadius: '6px',
-            color: 'var(--text-primary)',
-            padding: '6px 10px',
-            fontSize: '0.85rem',
-            outline: 'none',
-          }}
+          className="todo-input"
         />
-        <button
-          type="submit"
-          style={{
-            background: 'var(--panel-bg)',
-            border: '1px solid var(--panel-border)',
-            borderRadius: '6px',
-            color: 'var(--text-primary)',
-            cursor: 'pointer',
-            padding: '4px 10px',
-            fontSize: '0.85rem',
-          }}
-        >
+        <button type="submit" className="todo-add-btn">
           Add
         </button>
       </form>
