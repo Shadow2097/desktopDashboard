@@ -36,7 +36,7 @@ function App() {
   // 2. Widget Customizer & Drag-and-Drop state
   const {
     visibleWidgets,
-    toggleWidgetVisibility,
+    handleToggleWidgetVisibility,
     widgetOrder,
     draggedKey,
     handleDragStart,
@@ -55,7 +55,7 @@ function App() {
   const metrics = useSystemMetrics();
 
   // 6. To-Do tasks CRUD operations
-  const { todos, toggleTodo, addTodo, deleteTodo } = useTodos();
+  const { todos, handleToggleTodo, handleAddTodo, handleDeleteTodo } = useTodos();
 
   // 7. Pomodoro Timer
   const { pomoSeconds, pomoActive, handlePomoStartStop, handlePomoReset } = usePomodoro();
@@ -75,7 +75,13 @@ function App() {
     gmailEmails,
     error: googleError,
     loading: googleLoading
-  } = useGoogleData(credentials.googleToken, isDecrypted);
+  } = useGoogleData(
+    credentials.googleToken,
+    credentials.googleRefreshToken,
+    credentials.googleClientId,
+    credentials.googleClientSecret,
+    isDecrypted
+  );
 
   // Combine notifications data dynamically
   const notificationsData = useMemo(() => {
@@ -123,9 +129,9 @@ function App() {
           <ErrorBoundary key="todo" name="To-Do List" dragProps={dragProps}>
             <TodoWidget
               todos={todos}
-              onToggleTodo={toggleTodo}
-              onAddTodo={addTodo}
-              onDeleteTodo={deleteTodo}
+              onToggleTodo={handleToggleTodo}
+              onAddTodo={handleAddTodo}
+              onDeleteTodo={handleDeleteTodo}
               dragProps={dragProps}
             />
           </ErrorBoundary>
@@ -317,7 +323,7 @@ function App() {
         isOpen={settingsOpen}
         onClose={() => setSettingsOpen(false)}
         visibleWidgets={visibleWidgets}
-        onToggleWidget={toggleWidgetVisibility}
+        onToggleWidget={handleToggleWidgetVisibility}
         credentials={credentials}
         onChangeCredentials={setCredentials}
         encryptionAvailable={encryptionAvailable}

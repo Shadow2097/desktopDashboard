@@ -1,22 +1,77 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 
-export function useGoogleData(googleToken, isDecrypted) {
+export function useGoogleData(googleToken, googleRefreshToken, googleClientId, googleClientSecret, isDecrypted) {
   const [calendarEvents, setCalendarEvents] = useState(null);
   const [gmailEmails, setGmailEmails] = useState(null);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
 
+  const activeTokenRef = useRef(googleToken);
+  const tokenExpiryRef = useRef(0);
+
+  // Sync token ref when parent googleToken prop changes
+  useEffect(() => {
+    activeTokenRef.current = googleToken;
+    tokenExpiryRef.current = googleToken ? Date.now() + 3500 * 1000 : 0;
+  }, [googleToken]);
+
   useEffect(() => {
     if (!isDecrypted) return;
 
     setError(null);
-    setLoading(!!googleToken);
+    setLoading(!!googleToken || !!googleRefreshToken);
 
     let isSubscribed = true;
     let intervalId = null;
 
+    const getOrRefreshToken = async () => {
+      const now = Date.now();
+      
+      // If we have a valid token that has more than 30s left
+      if (activeTokenRef.current && tokenExpiryRef.current > now + 30000) {
+        return activeTokenRef.current;
+      }
+
+      // If missing/expired and we have refresh details, call the token endpoint
+      if (googleRefreshToken && googleClientId && googleClientSecret) {
+        try {
+          console.log('Refreshing Google OAuth access token...');
+          const res = await fetch('https://oauth2.googleapis.com/token', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams({
+              client_id: googleClientId,
+              client_secret: googleClientSecret,
+              refresh_token: googleRefreshToken,
+              grant_type: 'refresh_token'
+            })
+          });
+
+          if (res.ok) {
+            const data = await res.json();
+            const freshToken = data.access_token;
+            const expiresIn = data.expires_in || 3600;
+
+            activeTokenRef.current = freshToken;
+            tokenExpiryRef.current = Date.now() + expiresIn * 1000;
+            console.log('Google OAuth token refreshed successfully.');
+            return freshToken;
+          } else {
+            const errorText = await res.text();
+            console.error('Failed to refresh Google OAuth token:', res.status, errorText);
+          }
+        } catch (err) {
+          console.error('Error refreshing Google OAuth token:', err);
+        }
+      }
+
+      return activeTokenRef.current;
+    };
+
     const fetchGoogleData = async () => {
-      if (!googleToken) {
+      const token = await getOrRefreshToken();
+
+      if (!token) {
         if (isSubscribed) {
           setCalendarEvents(null);
           setGmailEmails(null);
@@ -36,7 +91,7 @@ export function useGoogleData(googleToken, isDecrypted) {
         const resCal = await fetch(
           `https://www.googleapis.com/calendar/v3/calendars/primary/events?timeMin=${timeMin}&timeMax=${timeMax}&singleEvents=true&orderBy=startTime`,
           {
-            headers: { Authorization: `Bearer ${googleToken}` }
+            headers: { Authorization: `Bearer ${token}` }
           }
         );
 
@@ -90,7 +145,7 @@ export function useGoogleData(googleToken, isDecrypted) {
         const resMail = await fetch(
           'https://gmail.googleapis.com/gmail/v1/users/me/messages?q=is:unread&maxResults=3',
           {
-            headers: { Authorization: `Bearer ${googleToken}` }
+            headers: { Authorization: `Bearer ${token}` }
           }
         );
 
@@ -114,7 +169,7 @@ export function useGoogleData(googleToken, isDecrypted) {
               const resMsg = await fetch(
                 `https://gmail.googleapis.com/gmail/v1/users/me/messages/${msg.id}`,
                 {
-                  headers: { Authorization: `Bearer ${googleToken}` }
+                  headers: { Authorization: `Bearer ${token}` }
                 }
               );
               if (resMsg.ok) {
@@ -159,7 +214,7 @@ export function useGoogleData(googleToken, isDecrypted) {
 
     fetchGoogleData();
 
-    if (googleToken) {
+    if (googleToken || googleRefreshToken) {
       intervalId = setInterval(fetchGoogleData, 10 * 60 * 1000); // 10 mins
     }
 
@@ -169,7 +224,7 @@ export function useGoogleData(googleToken, isDecrypted) {
         clearInterval(intervalId);
       }
     };
-  }, [googleToken, isDecrypted]);
+  }, [googleToken, googleRefreshToken, googleClientId, googleClientSecret, isDecrypted]);
 
   return { calendarEvents, gmailEmails, error, loading };
 }

@@ -837,4 +837,144 @@ body::before {
   }
 }
 
+/* ==========================================================================
+   WIDGET CLEAN LAYOUT STYLES (C-03)
+   ========================================================================== */
+
+/* Calendar Widget */
+.calendar-widget-content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.calendar-event-item {
+  display: flex;
+  gap: 15px;
+  align-items: flex-start;
+  padding: 6px 0;
+}
+
+.calendar-event-time {
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.calendar-event-title {
+  font-weight: 500;
+  font-size: 0.95rem;
+}
+
+.calendar-event-desc {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+/* Todo Widget */
+.todo-widget-content {
+  display: flex;
+  flex-direction: column;
+}
+
+.todo-item-inner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.todo-item-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.todo-delete-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 1.2rem;
+  padding: 0 6px;
+  transition: color 0.2s;
+  line-height: 1;
+}
+
+.todo-delete-btn:hover {
+  color: #ef4444 !important;
+}
+
+.todo-form {
+  display: flex;
+  margin-top: 10px;
+  gap: 8px;
+}
+
+.todo-input {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--panel-border);
+  border-radius: 6px;
+  color: var(--text-primary);
+  padding: 6px 10px;
+  font-size: 0.85rem;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.todo-input:focus {
+  border-color: var(--accent-color);
+}
+
+.todo-add-btn {
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: 6px;
+  color: var(--text-primary);
+  cursor: pointer;
+  padding: 4px 10px;
+  font-size: 0.85rem;
+  transition: all 0.2s;
+}
+
+.todo-add-btn:hover {
+  border-color: var(--accent-color);
+  color: var(--accent-color);
+}
+
+/* Weather Widget */
+.weather-temp-display {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.weather-condition-title {
+  font-weight: 500;
+  font-size: 0.95rem;
+}
+
+.weather-city-subtitle {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+/* System Widget */
+.metric-bar-label {
+  font-size: 0.9rem;
+}
+
+.metric-bar-value {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+/* Email Widget */
+.email-item-subject-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+
 

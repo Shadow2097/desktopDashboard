@@ -11,17 +11,17 @@ export function useTodos() {
     localStorage.setItem('dashboard_todos', JSON.stringify(todos));
   }, [todos]);
 
-  const toggleTodo = useCallback((id) => {
+  const handleToggleTodo = useCallback((id) => {
     setTodos((prev) => prev.map((t) => (t.id === id ? { ...t, completed: !t.completed } : t)));
   }, []);
 
-  const addTodo = useCallback((text) => {
+  const handleAddTodo = useCallback((text) => {
     setTodos((prev) => [...prev, { id: Date.now(), text, completed: false }]);
   }, []);
 
-  const deleteTodo = useCallback((id) => {
+  const handleDeleteTodo = useCallback((id) => {
     setTodos((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
-  return { todos, toggleTodo, addTodo, deleteTodo };
+  return { todos, handleToggleTodo, handleAddTodo, handleDeleteTodo };
 }

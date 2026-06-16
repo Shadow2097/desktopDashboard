@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 function SettingsPanel({
   isOpen,
@@ -13,11 +13,27 @@ function SettingsPanel({
   const [localApiKey, setLocalApiKey] = useState(credentials.weatherApiKey || '');
   const [localGithub, setLocalGithub] = useState(credentials.githubToken || '');
   const [localGoogle, setLocalGoogle] = useState(credentials.googleToken || '');
+  const [localGoogleRefreshToken, setLocalGoogleRefreshToken] = useState(credentials.googleRefreshToken || '');
+  const [localGoogleClientId, setLocalGoogleClientId] = useState(credentials.googleClientId || '');
+  const [localGoogleClientSecret, setLocalGoogleClientSecret] = useState(credentials.googleClientSecret || '');
 
   // Visibility toggle states
   const [showApiKey, setShowApiKey] = useState(false);
   const [showGithub, setShowGithub] = useState(false);
   const [showGoogle, setShowGoogle] = useState(false);
+  const [showGoogleRefreshToken, setShowGoogleRefreshToken] = useState(false);
+  const [showGoogleClientId, setShowGoogleClientId] = useState(false);
+  const [showGoogleClientSecret, setShowGoogleClientSecret] = useState(false);
+
+  useEffect(() => {
+    setLocalCity(credentials.weatherCity || 'New York, USA');
+    setLocalApiKey(credentials.weatherApiKey || '');
+    setLocalGithub(credentials.githubToken || '');
+    setLocalGoogle(credentials.googleToken || '');
+    setLocalGoogleRefreshToken(credentials.googleRefreshToken || '');
+    setLocalGoogleClientId(credentials.googleClientId || '');
+    setLocalGoogleClientSecret(credentials.googleClientSecret || '');
+  }, [credentials]);
 
   if (!isOpen) return null;
 
@@ -27,7 +43,10 @@ function SettingsPanel({
       weatherCity: localCity,
       weatherApiKey: localApiKey,
       githubToken: localGithub,
-      googleToken: localGoogle
+      googleToken: localGoogle,
+      googleRefreshToken: localGoogleRefreshToken,
+      googleClientId: localGoogleClientId,
+      googleClientSecret: localGoogleClientSecret
     });
     onClose();
   };
@@ -166,6 +185,75 @@ function SettingsPanel({
                     title={showGoogle ? 'Hide Token' : 'Show Token'}
                   >
                     {showGoogle ? '🙈' : '👁️'}
+                  </button>
+                </div>
+              </div>
+
+              <div className="settings-input-group">
+                <label className="settings-input-label">
+                  Google OAuth Refresh Token
+                </label>
+                <div className="settings-input-wrapper">
+                  <input
+                    type={showGoogleRefreshToken ? 'text' : 'password'}
+                    value={localGoogleRefreshToken}
+                    onChange={(e) => setLocalGoogleRefreshToken(e.target.value)}
+                    className="settings-input with-eye"
+                    placeholder="Enter Google OAuth Refresh Token"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowGoogleRefreshToken(!showGoogleRefreshToken)}
+                    className="settings-eye-btn"
+                    title={showGoogleRefreshToken ? 'Hide Token' : 'Show Token'}
+                  >
+                    {showGoogleRefreshToken ? '🙈' : '👁️'}
+                  </button>
+                </div>
+              </div>
+
+              <div className="settings-input-group">
+                <label className="settings-input-label">
+                  Google OAuth Client ID
+                </label>
+                <div className="settings-input-wrapper">
+                  <input
+                    type={showGoogleClientId ? 'text' : 'password'}
+                    value={localGoogleClientId}
+                    onChange={(e) => setLocalGoogleClientId(e.target.value)}
+                    className="settings-input with-eye"
+                    placeholder="Enter Google OAuth Client ID"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowGoogleClientId(!showGoogleClientId)}
+                    className="settings-eye-btn"
+                    title={showGoogleClientId ? 'Hide Client ID' : 'Show Client ID'}
+                  >
+                    {showGoogleClientId ? '🙈' : '👁️'}
+                  </button>
+                </div>
+              </div>
+
+              <div className="settings-input-group">
+                <label className="settings-input-label">
+                  Google OAuth Client Secret
+                </label>
+                <div className="settings-input-wrapper">
+                  <input
+                    type={showGoogleClientSecret ? 'text' : 'password'}
+                    value={localGoogleClientSecret}
+                    onChange={(e) => setLocalGoogleClientSecret(e.target.value)}
+                    className="settings-input with-eye"
+                    placeholder="Enter Google OAuth Client Secret"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowGoogleClientSecret(!showGoogleClientSecret)}
+                    className="settings-eye-btn"
+                    title={showGoogleClientSecret ? 'Hide Client Secret' : 'Show Client Secret'}
+                  >
+                    {showGoogleClientSecret ? '🙈' : '👁️'}
                   </button>
                 </div>
               </div>

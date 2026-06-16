@@ -36,10 +36,7 @@ function EmailWidget({ items, googleError, githubError, loading, dragProps }) {
         <div style={{ display: 'flex', flexDirection: 'column' }}>
           {displayItems.map((item, idx) => (
             <div className="email-item" key={idx}>
-              <div
-                className="email-subject"
-                style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
-              >
+              <div className="email-subject email-item-subject-wrapper">
                 <span>{item.type === 'github' ? '🐙' : '✉️'}</span>
                 <span>{item.title}</span>
               </div>

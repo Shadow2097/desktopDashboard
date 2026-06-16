@@ -34,7 +34,7 @@ export function useWidgetOrder() {
     localStorage.setItem('dashboard_widget_order', JSON.stringify(widgetOrder));
   }, [widgetOrder]);
 
-  const toggleWidgetVisibility = useCallback((widgetKey) => {
+  const handleToggleWidgetVisibility = useCallback((widgetKey) => {
     setVisibleWidgets((prev) => ({
       ...prev,
       [widgetKey]: !prev[widgetKey]
@@ -74,7 +74,7 @@ export function useWidgetOrder() {
 
   return {
     visibleWidgets,
-    toggleWidgetVisibility,
+    handleToggleWidgetVisibility,
     widgetOrder,
     setWidgetOrder,
     draggedKey,

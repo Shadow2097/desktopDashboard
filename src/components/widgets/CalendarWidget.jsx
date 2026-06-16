@@ -20,24 +20,18 @@ function CalendarWidget({ layout, events, error, loading, dragProps }) {
           </div>
         </div>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+        <div className="calendar-widget-content">
           {displayEvents.map((evt, idx) => (
-            <div
-              style={{ display: 'flex', gap: '15px', alignItems: 'flex-start', padding: '6px 0' }}
-              key={idx}
-            >
+            <div className="calendar-event-item" key={idx}>
               <div
-                style={{
-                  color: evt.color || 'var(--accent-color)',
-                  fontWeight: 700,
-                  fontSize: '0.9rem'
-                }}
+                className="calendar-event-time"
+                style={evt.color ? { color: evt.color } : {}}
               >
                 {evt.time}
               </div>
               <div>
-                <div style={{ fontWeight: 500, fontSize: '0.95rem' }}>{evt.title}</div>
-                <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{evt.desc}</div>
+                <div className="calendar-event-title">{evt.title}</div>
+                <div className="calendar-event-desc">{evt.desc}</div>
               </div>
             </div>
           ))}

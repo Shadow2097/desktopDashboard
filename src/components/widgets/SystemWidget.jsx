@@ -5,8 +5,8 @@ function SystemWidget({ metrics, dragProps }) {
     <Card id="card-system" title="💻 System Resources" subtitle="Real-time" dragProps={dragProps}>
       <div>
         <div className="metric-row">
-          <span style={{ fontSize: '0.9rem' }}>CPU Usage</span>
-          <span style={{ fontWeight: 600, fontSize: '0.9rem' }}>{metrics.cpuLoad}%</span>
+          <span className="metric-bar-label">CPU Usage</span>
+          <span className="metric-bar-value">{metrics.cpuLoad}%</span>
         </div>
         <div className="metric-bar-bg">
           <div className="metric-bar-fill" style={{ width: `${metrics.cpuLoad}%` }}></div>
@@ -14,8 +14,8 @@ function SystemWidget({ metrics, dragProps }) {
       </div>
       <div>
         <div className="metric-row">
-          <span style={{ fontSize: '0.9rem' }}>Memory (RAM)</span>
-          <span style={{ fontWeight: 600, fontSize: '0.9rem' }}>
+          <span className="metric-bar-label">Memory (RAM)</span>
+          <span className="metric-bar-value">
             {metrics.memUsedPercent}% ({metrics.memUsedGB} GB / {metrics.memTotalGB} GB)
           </span>
         </div>
